@@ -1,0 +1,44 @@
+# =========================================================
+# 前端构建上下文排除清单（context: ./frontend）
+# 构建阶段只需源码 + 依赖清单；最终镜像只拷贝 dist/。
+# 需要保留：package.json / pnpm-lock.yaml / .npmrc /
+#          index.html / vite.config.ts / tsconfig* /
+#          src / public / Caddyfile
+# =========================================================
+
+# ---- 依赖与构建产物（镜像内会重新安装 / 重新构建）----
+node_modules
+dist
+dist-ssr
+.vite
+build
+
+# ---- 密钥 / 环境变量（构建靠 ARG，不靠 .env）----
+.env
+.env.*
+!.env.example
+
+# ---- 测试 / 覆盖率 ----
+coverage
+.nyc_output
+*.lcov
+
+# ---- 日志 ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- 文档 ----
+README.md
+AGENTS.md
+
+# ---- 版本控制 / 编辑器 / 系统文件 ----
+.git
+.gitignore
+.dockerignore
+.idea
+.vscode
+.DS_Store
+*.local

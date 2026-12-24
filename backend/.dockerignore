@@ -1,0 +1,65 @@
+# =========================================================
+# 后端构建上下文排除清单（context: ./backend）
+# 只保留运行时真正需要的内容：pyproject.toml / uv.lock /
+# alembic / app / ingest / scripts / entrypoint.sh
+# 注意：不要把 app/assistant/instructions.md 排除掉，
+#       agent.py 会在运行时读取它。
+# =========================================================
+
+# ---- 密钥 / 环境变量 ----
+.env
+.env.*
+!.env.example
+
+# ---- Python 虚拟环境 ----
+.venv
+venv
+env
+
+# ---- Python 缓存与构建产物 ----
+__pycache__
+**/__pycache__
+*.py[cod]
+*$py.class
+*.egg-info
+*.egg
+build
+dist
+.eggs
+
+# ---- 测试与检查工具缓存 ----
+tests
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+.coverage.*
+htmlcov
+.tox
+.nox
+
+# ---- 本地数据 / 抓取的语料 / 上传目录 ----
+data
+*.parquet
+
+# ---- 日志 ----
+*.log
+logs
+
+# ---- 文档（运行时不需要；保留 app 内被读取的 .md 不变）----
+**/README.md
+AGENTS.md
+alembic/README
+
+# ---- 版本控制 / 编辑器 / 系统文件 ----
+.git
+.gitignore
+.dockerignore
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# ---- 其它 ----
+*.sqlite3
+*.db
