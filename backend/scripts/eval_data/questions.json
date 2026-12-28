@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q01",
+    "question": "How long does Helios Grid keep my raw meter readings on the Team plan?",
+    "relevant": ["data-retention.md"]
+  },
+  {
+    "id": "q02",
+    "question": "Which HTTP header should carry my API credential when calling the REST API?",
+    "relevant": ["authentication.md"]
+  },
+  {
+    "id": "q03",
+    "question": "How many requests per minute am I allowed on the Starter plan?",
+    "relevant": ["rate-limits.md"]
+  },
+  {
+    "id": "q04",
+    "question": "Can I get a refund for months I already used on an annual subscription?",
+    "relevant": ["billing-faq.md"]
+  },
+  {
+    "id": "q05",
+    "question": "What encryption protects data stored on disk?",
+    "relevant": ["security-compliance.md"]
+  },
+  {
+    "id": "q06",
+    "question": "What is the retry schedule after a webhook delivery fails?",
+    "relevant": ["webhooks.md"]
+  },
+  {
+    "id": "q07",
+    "question": "How many rows can a single export contain before it is split into several files?",
+    "relevant": ["export-limits.md"]
+  },
+  {
+    "id": "q08",
+    "question": "Which SAML attribute must be mapped to a user's email address?",
+    "relevant": ["sso-setup.md"]
+  },
+  {
+    "id": "q09",
+    "question": "How do I create my very first project right after signing up?",
+    "relevant": ["quickstart.md"]
+  },
+  {
+    "id": "q10",
+    "question": "What happens to my project when usage goes past the monthly event quota?",
+    "relevant": ["pricing.md"]
+  },
+  {
+    "id": "q11",
+    "question": "I keep getting error HG-429 from the Grid API — what is the cause and the fix?",
+    "relevant": ["troubleshooting.md"]
+  },
+  {
+    "id": "q12",
+    "question": "At a high level, what products does Helios Grid offer?",
+    "relevant": ["overview.md"]
+  }
+]
