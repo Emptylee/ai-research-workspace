@@ -36,6 +36,13 @@ class Settings(BaseSettings):
     retrieval_fts_keyword_max: int = 5
     retrieval_fts_keyword_fast_path_tokens: int = 5
 
+    # Cross-encoder reranking via a local text-embeddings-inference (TEI) service.
+    # Off by default: enabling it adds a network hop and requires a running TEI
+    # container. The model name is configured where TEI is launched, not here.
+    rerank_enabled: bool = False
+    rerank_base_url: str = "http://localhost:8080"
+    rerank_candidate_k: int = 30
+
     document_upload_max_bytes: int = 20 * 1024 * 1024
     document_pdf_max_pages: int = 300
     document_extracted_text_max_chars: int = 2_000_000

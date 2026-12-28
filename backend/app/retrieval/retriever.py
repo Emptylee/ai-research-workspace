@@ -15,6 +15,7 @@ from app.retrieval.embeddings import embed_query
 from app.retrieval.fusion import reciprocal_rank_fusion
 from app.retrieval.keywords import extract_fts_keywords
 from app.retrieval.queries import full_text_search, semantic_search
+from app.retrieval.rerank import rerank_passages
 from app.retrieval.types import RankedChunkHit, RetrievedPassage, SearchFilters
 
 
@@ -85,14 +86,24 @@ class DocumentRetriever:
         fused = reciprocal_rank_fusion(
             [semantic_ids, fts_ids],
             k=settings.retrieval_rrf_k,
-        )[:top_k]
+        )
 
-        if not fused:
+        # 开了重排就先多留候选, 精排以后再取前 top_k; 没开就退化成原来的直接截断。
+        candidate_limit = (
+            settings.rerank_candidate_k if settings.rerank_enabled else top_k
+        )
+        candidates = fused[:candidate_limit]
+        if not candidates:
             return []
 
-        fused_ids = [chunk_id for chunk_id, _ in fused]
-        fusion_scores = {chunk_id: score for chunk_id, score in fused}
-        chunks_by_id = get_chunks_by_ids(session, fused_ids)
+        candidate_ids = [chunk_id for chunk_id, _ in candidates]
+        fusion_scores = {chunk_id: score for chunk_id, score in candidates}
+        chunks_by_id = get_chunks_by_ids(session, candidate_ids)
+
+        if settings.rerank_enabled:
+            candidate_ids = _rerank_candidate_ids(query, candidate_ids, chunks_by_id)
+
+        fused_ids = candidate_ids[:top_k]
 
         passages: list[RetrievedPassage] = []
         seen_neighbor_ids: set[UUID] = set(fused_ids)
@@ -132,6 +143,20 @@ class DocumentRetriever:
             )
 
         return passages
+
+
+def _rerank_candidate_ids(
+    query: str,
+    candidate_ids: list[UUID],
+    chunks_by_id: dict[UUID, DocumentChunk],
+) -> list[UUID]:
+    """Reorder fused candidates by cross-encoder score (missing rows drop out)."""
+    present_ids = [chunk_id for chunk_id in candidate_ids if chunk_id in chunks_by_id]
+    order = rerank_passages(
+        query,
+        [chunks_by_id[chunk_id].text for chunk_id in present_ids],
+    )
+    return [present_ids[index] for index in order]
 
 
 def _dual_search(

@@ -27,12 +27,26 @@ services:
       DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.siliconflow.cn/v1}
+      RERANK_ENABLED: ${RERANK_ENABLED:-false}
+      RERANK_BASE_URL: ${RERANK_BASE_URL:-http://rerank:80}
+      RERANK_CANDIDATE_K: ${RERANK_CANDIDATE_K:-30}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
       LOCAL_UPLOAD_DIR: /app/data/uploads
     volumes:
       - ./data/uploads:/app/data/uploads
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+
+  # Cross-encoder reranker (TEI). Only starts with `--profile rerank`; the
+  # backend points at it via RERANK_BASE_URL when RERANK_ENABLED=true.
+  rerank:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
+    profiles: ["rerank"]
+    command: ["--model-id", "${RERANK_MODEL:-BAAI/bge-reranker-v2-m3}"]
+    volumes:
+      - rerank_models:/data
+    ports:
+      - "${RERANK_PORT:-8080}:80"
 
   frontend:
     build:
@@ -46,3 +60,4 @@ services:
 
 volumes:
   postgres_data:
+  rerank_models:
